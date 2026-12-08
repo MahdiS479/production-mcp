@@ -80,7 +80,7 @@ The agent can also chain tools. For example, "Write a shift report for 9 October
 | --- | --- |
 | `server.py` | The MCP server with all seven tools |
 | `server1.py` | Step 1 version: a minimal server with a single tool |
-| `test_client.py` | A small MCP client that tests the server without Claude by calling each tool, including an error case |
+| `test_client.py` | A small MCP client that tests the server without Claude: lists the tools, calls several of them and checks an error case |
 | `machine_log.csv` | Sample machine data |
 | `reports/` | Shift reports written by the server (not committed) |
 
