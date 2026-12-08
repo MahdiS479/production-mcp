@@ -10,6 +10,8 @@ An MCP (Model Context Protocol) server in Python. It gives AI agents such as Cla
 | `get_machine_log(date)` | Returns the raw rows for one date |
 | `calculate_oee(machine, date)` | Calculates availability, performance, quality and OEE for one machine on one date |
 | `find_bottleneck(date)` | Ranks all machines on a date, lowest OEE first |
+| `oee_trend(machine)` | Returns OEE for one machine on every date, oldest first |
+| `top_losses(date)` | Converts each machine's losses into lost minutes (downtime, slow running, scrap), largest first. Based on the Six Big Losses idea from lean production. |
 | `write_shift_report(date, report_markdown)` | Saves a Markdown shift report to `reports/` |
 
 OEE is calculated the standard way:
@@ -76,9 +78,9 @@ The agent can also chain tools. For example, "Write a shift report for 9 October
 
 | File | Purpose |
 | --- | --- |
-| `server.py` | The MCP server with all five tools |
+| `server.py` | The MCP server with all seven tools |
 | `server1.py` | Step 1 version: a minimal server with a single tool |
-| `test_client.py` | A small MCP client that tests the server without Claude |
+| `test_client.py` | A small MCP client that tests the server without Claude by calling each tool, including an error case |
 | `machine_log.csv` | Sample machine data |
 | `reports/` | Shift reports written by the server (not committed) |
 

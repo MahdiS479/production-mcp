@@ -115,6 +115,48 @@ def find_bottleneck(date: str) -> list[dict]:
 
 
 @mcp.tool()
+def oee_trend(machine: str) -> list[dict]:
+    """Return OEE for one machine on every date in the log, oldest first.
+    Use this to answer questions about whether a machine is getting better
+    or worse over time."""
+    rows = [r for r in load_rows() if r["machine"].lower() == machine.lower()]
+    if not rows:
+        raise ToolError(f"No data for machine '{machine}'. Call list_machines to see what exists.")
+    return sorted((oee_for(r) for r in rows), key=lambda x: x["date"])
+
+
+@mcp.tool()
+def top_losses(date: str) -> list[dict]:
+    """Convert each machine's OEE losses on one date (YYYY-MM-DD) into lost minutes:
+    downtime (availability loss), slow running (performance loss) and scrap
+    (quality loss). Sorted by total lost minutes, biggest first.
+    Use this to say where the most production time went."""
+    rows = [r for r in load_rows() if r["date"] == date]
+    if not rows:
+        raise ToolError(f"No rows for {date}. Call list_machines to see available dates.")
+    result = []
+    for r in rows:
+        planned = float(r["planned_minutes"])
+        downtime = float(r["downtime_minutes"])
+        cycle_min = float(r["ideal_cycle_s"]) / 60
+        made = float(r["parts_made"])
+        scrapped = float(r["parts_scrapped"])
+        slow = (planned - downtime) - cycle_min * made
+        scrap = cycle_min * scrapped
+        losses = {"downtime": downtime, "slow_running": slow, "scrap": scrap}
+        result.append({
+            "machine": r["machine"],
+            "date": r["date"],
+            "downtime_min": round(downtime, 1),
+            "slow_running_min": round(slow, 1),
+            "scrap_min": round(scrap, 1),
+            "total_lost_min": round(downtime + slow + scrap, 1),
+            "biggest_loss": max(losses, key=losses.get),
+        })
+    return sorted(result, key=lambda x: x["total_lost_min"], reverse=True)
+
+
+@mcp.tool()
 def write_shift_report(date: str, report_markdown: str) -> str:
     """Save a shift report for one date (YYYY-MM-DD) as a Markdown file.
     The file goes in the reports folder. Write the full report text yourself,
