@@ -44,7 +44,7 @@ Check that the server works without any model involved:
 python test_client.py
 ```
 
-Register the server in Claude Code:
+The repo includes a `.mcp.json`, so if you open Claude Code inside this folder it offers to enable the `production` server for you (approve it when asked). To register the server for all your folders instead:
 
 ```powershell
 claude mcp add --transport stdio production python "$HOME\production-mcp\server.py"

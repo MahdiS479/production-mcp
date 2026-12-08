@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "production": {
+      "type": "stdio",
+      "command": "python",
+      "args": [
+        "server.py"
+      ],
+      "env": {}
+    }
+  }
+}
